@@ -59,6 +59,86 @@ function createControlPoints(config, rng) {
     return points;
 }
 
+// Height of a point at animation time t. Integer harmonics mean every point
+// shares the loopSeconds period, so the whole animation loops seamlessly.
+function heightAtTime(point, t, loopSeconds, amplitude) {
+    const angle = (point.harmonic * 2 * Math.PI * t) / loopSeconds + point.phase;
+    return point.baseHeight * (1 + amplitude * Math.sin(angle));
+}
+
+// Grid covers the canvas plus one cell of margin on each side. Index i sits at
+// canvas x = (i - 1) * cell, so i = 1 is x = 0.
+function createFieldGrid(width, height, cell) {
+    const cols = Math.ceil(width / cell) + 3;
+    const rows = Math.ceil(height / cell) + 3;
+    return { cols, rows, cell, values: new Float32Array(cols * rows) };
+}
+
+// Accumulate every bump into only the cells its radius covers. This culling is
+// what keeps animation affordable; the resulting field is identical to sampling
+// every cell against every point.
+function sampleField(grid, points, options) {
+    const { cols, rows, cell, values } = grid;
+    const { falloff, animate, t = 0, loopSeconds = 1, amplitude = 0 } = options;
+    values.fill(0);
+
+    for (const point of points) {
+        const h = animate ? heightAtTime(point, t, loopSeconds, amplitude) : point.baseHeight;
+        if (h === 0) continue;
+
+        // Clamp to the interior [1, cols-2] / [1, rows-2] - the margin ring is
+        // written only by applyMargin, never by sampling.
+        const i0 = Math.max(1, Math.floor((point.x - point.radius) / cell) + 1);
+        const i1 = Math.min(cols - 2, Math.ceil((point.x + point.radius) / cell) + 1);
+        const j0 = Math.max(1, Math.floor((point.y - point.radius) / cell) + 1);
+        const j1 = Math.min(rows - 2, Math.ceil((point.y + point.radius) / cell) + 1);
+
+        for (let j = j0; j <= j1; j++) {
+            const y = (j - 1) * cell;
+            const rowOffset = j * cols;
+            for (let i = i0; i <= i1; i++) {
+                const x = (i - 1) * cell;
+                const dx = x - point.x;
+                const dy = y - point.y;
+                const d = Math.sqrt(dx * dx + dy * dy);
+                if (d >= point.radius) continue;
+                values[rowOffset + i] += h * bumpWeight(1 - d / point.radius, falloff);
+            }
+        }
+    }
+}
+
+// Range over the interior only - the margin ring holds a sentinel, not terrain.
+function fieldRange(grid) {
+    const { cols, rows, values } = grid;
+    let min = Infinity;
+    let max = -Infinity;
+    for (let j = 1; j < rows - 1; j++) {
+        for (let i = 1; i < cols - 1; i++) {
+            const v = values[j * cols + i];
+            if (v < min) min = v;
+            if (v > max) max = v;
+        }
+    }
+    return { min, max };
+}
+
+// Force the outer ring below every threshold so contours close off-canvas.
+function applyMargin(grid, marginValue) {
+    const { cols, rows, values } = grid;
+    for (let i = 0; i < cols; i++) {
+        values[i] = marginValue;
+        values[(rows - 1) * cols + i] = marginValue;
+    }
+    for (let j = 0; j < rows; j++) {
+        values[j * cols] = marginValue;
+        values[j * cols + cols - 1] = marginValue;
+    }
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { bumpWeight, clampHeight, createControlPoints };
+    module.exports = {
+        bumpWeight, clampHeight, createControlPoints, heightAtTime,
+        createFieldGrid, sampleField, fieldRange, applyMargin,
+    };
 }

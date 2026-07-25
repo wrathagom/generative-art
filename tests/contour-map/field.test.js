@@ -125,3 +125,147 @@ describe('createControlPoints', () => {
         expect(a).toEqual(b);
     });
 });
+
+import {
+    heightAtTime, createFieldGrid, sampleField, fieldRange, applyMargin,
+} from '../../generators/contour-map/field.js';
+
+const POINT = (over) => ({ x: 0, y: 0, radius: 40, baseHeight: 10, phase: 0, harmonic: 1, ...over });
+
+describe('heightAtTime', () => {
+    const point = POINT({ baseHeight: 100, phase: 0, harmonic: 1 });
+
+    it('returns the base height when amplitude is 0', () => {
+        expect(heightAtTime(point, 2.5, 6, 0)).toBeCloseTo(100);
+    });
+
+    it('actually varies across the period', () => {
+        const samples = [0, 1.5, 3, 4.5].map((t) => heightAtTime(point, t, 6, 0.5));
+        expect(new Set(samples.map((v) => v.toFixed(4))).size).toBeGreaterThan(1);
+    });
+
+    it('repeats exactly after one loop period for every integer harmonic', () => {
+        const loop = 6;
+        for (const harmonic of [1, 2, 3]) {
+            const p = POINT({ baseHeight: 100, phase: 1.1, harmonic });
+            expect(heightAtTime(p, 0.9, loop, 0.5)).toBeCloseTo(heightAtTime(p, 0.9 + loop, loop, 0.5));
+        }
+    });
+});
+
+describe('createFieldGrid', () => {
+    // Non-square on purpose: a cols/rows swap is invisible on a square grid.
+    it('adds a one-cell margin ring on every side', () => {
+        const grid = createFieldGrid(100, 50, 10);
+        expect(grid.cols).toBe(13); // ceil(100/10) + 3
+        expect(grid.rows).toBe(8);  // ceil(50/10) + 3
+        expect(grid.values).toHaveLength(13 * 8);
+    });
+
+    it('retains the cell size', () => {
+        expect(createFieldGrid(100, 50, 10).cell).toBe(10);
+    });
+});
+
+describe('sampleField', () => {
+    const options = { falloff: 'linear', animate: false };
+    const grid100 = () => createFieldGrid(100, 100, 10);
+    // Index 1 is canvas 0, so canvas (x, y) lives at grid index (y/10 + 1, x/10 + 1).
+    const at = (grid, x, y) => grid.values[(y / 10 + 1) * grid.cols + (x / 10 + 1)];
+
+    it('places a bump peak at its canvas position', () => {
+        const grid = grid100();
+        sampleField(grid, [POINT({ x: 50, y: 50 })], options);
+        expect(at(grid, 50, 50)).toBeCloseTo(10);
+        expect(at(grid, 50, 50)).toBeGreaterThan(at(grid, 70, 50));
+    });
+
+    it('offsets the grid so index 1 maps to the canvas origin', () => {
+        const grid = grid100();
+        sampleField(grid, [POINT({ x: 0, y: 0, radius: 15 })], options);
+        expect(grid.values[1 * grid.cols + 1]).toBeCloseTo(10);
+        expect(grid.values[0]).toBe(0); // margin ring untouched by sampling
+    });
+
+    it('contributes nothing beyond a bump radius', () => {
+        const grid = grid100();
+        sampleField(grid, [POINT({ x: 10, y: 10, radius: 20 })], options);
+        expect(at(grid, 90, 90)).toBe(0);
+        // Guards against a no-op sampleField satisfying the assertion above.
+        expect(at(grid, 10, 10)).toBeGreaterThan(0);
+    });
+
+    it('samples bumps whose radius extends past the canvas edge', () => {
+        const grid = grid100();
+        sampleField(grid, [POINT({ x: 0, y: 0, radius: 60 })], options);
+        expect(at(grid, 0, 0)).toBeCloseTo(10);
+        expect(at(grid, 30, 0)).toBeGreaterThan(0);
+    });
+
+    it('sums overlapping bumps', () => {
+        const shared = { radius: 100, baseHeight: 10, phase: 0, harmonic: 1 };
+        const one = grid100();
+        sampleField(one, [{ ...shared, x: 50, y: 50 }], options);
+        const two = grid100();
+        sampleField(two, [{ ...shared, x: 50, y: 50 }, { ...shared, x: 50, y: 50 }], options);
+        expect(at(two, 50, 50)).toBeCloseTo(at(one, 50, 50) * 2);
+    });
+
+    it('clears previous values on each call', () => {
+        const grid = grid100();
+        const points = [POINT({ x: 50, y: 50 })];
+        sampleField(grid, points, options);
+        sampleField(grid, points, options);
+        expect(at(grid, 50, 50)).toBeCloseTo(10);
+    });
+
+    it('uses animated heights only when animate is true', () => {
+        const point = POINT({ x: 50, y: 50, baseHeight: 10, phase: Math.PI / 2, harmonic: 1 });
+        const still = grid100();
+        sampleField(still, [point], { falloff: 'linear', animate: false, t: 2, loopSeconds: 6, amplitude: 0.5 });
+        const moved = grid100();
+        sampleField(moved, [point], { falloff: 'linear', animate: true, t: 2, loopSeconds: 6, amplitude: 0.5 });
+        expect(at(still, 50, 50)).toBeCloseTo(10);
+        expect(at(moved, 50, 50)).not.toBeCloseTo(10);
+    });
+});
+
+describe('fieldRange', () => {
+    it('ignores the whole margin ring, not just a corner', () => {
+        const grid = createFieldGrid(100, 50, 10);
+        grid.values.fill(5);
+        applyMargin(grid, -999);
+        expect(fieldRange(grid)).toEqual({ min: 5, max: 5 });
+    });
+
+    it('reports the true interior spread', () => {
+        const grid = createFieldGrid(100, 50, 10);
+        grid.values.fill(5);
+        grid.values[2 * grid.cols + 2] = 11;
+        grid.values[3 * grid.cols + 3] = -4;
+        expect(fieldRange(grid)).toEqual({ min: -4, max: 11 });
+    });
+});
+
+describe('applyMargin', () => {
+    it('writes the sentinel into every edge cell including mid-edges', () => {
+        const grid = createFieldGrid(100, 50, 10);
+        grid.values.fill(5);
+        applyMargin(grid, -100);
+        const midCol = Math.floor(grid.cols / 2);
+        const midRowStart = Math.floor(grid.rows / 2) * grid.cols;
+        expect(grid.values[midCol]).toBe(-100);                                 // top edge
+        expect(grid.values[(grid.rows - 1) * grid.cols + midCol]).toBe(-100);   // bottom edge
+        expect(grid.values[midRowStart]).toBe(-100);                            // left edge
+        expect(grid.values[midRowStart + grid.cols - 1]).toBe(-100);            // right edge
+        expect(grid.values[0]).toBe(-100);                                      // corner
+    });
+
+    it('leaves the interior untouched', () => {
+        const grid = createFieldGrid(100, 50, 10);
+        grid.values.fill(5);
+        applyMargin(grid, -100);
+        expect(grid.values[grid.cols + 1]).toBe(5);
+        expect(grid.values[2 * grid.cols + 2]).toBe(5);
+    });
+});
