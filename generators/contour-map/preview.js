@@ -6,17 +6,22 @@
 registerGeneratorPreview('contour-map', {
     preview(ctx, width, height) {
         const palette = ['#0b1020', '#14324f', '#1d5b7a', '#2a8f9e', '#7fd4c1', '#e8f6ef'];
+        // Radii are a fraction of card width. Keep them well under half, or one
+        // peak swallows the card and the result reads as a blob, not a map.
+        // The card re-randomises on every page load, so favour draws that fill
+        // it: enough points to cover, radii small enough that several peaks stay
+        // distinct rather than merging into one blob.
         const points = [];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 11; i++) {
             points.push({
                 x: random() * width,
                 y: random() * height,
-                r: (0.35 + random() * 0.4) * width,
+                r: (0.18 + random() * 0.2) * width,
                 h: 40 + random() * 60,
             });
         }
 
-        const cell = 6;
+        const cell = 2;
         const cols = Math.ceil(width / cell) + 1;
         const rows = Math.ceil(height / cell) + 1;
         const field = new Float32Array(cols * rows);
@@ -38,7 +43,9 @@ registerGeneratorPreview('contour-map', {
             }
         }
 
-        const levels = 9;
+        // One level per palette colour. More levels than colours would clamp,
+        // flattening every band above the last colour into one solid region.
+        const levels = palette.length;
         ctx.fillStyle = palette[0];
         ctx.fillRect(0, 0, width, height);
 
