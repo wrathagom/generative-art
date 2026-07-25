@@ -10,6 +10,7 @@ The only file that knows about all generators is `generators/manifest.js`.
 ```
 generative-art/
 ├── index.html                      # Gallery shell (cards are rendered by JS)
+├── package.json                    # Dev-only test tooling; the site has no build step
 ├── assets/
 │   ├── css/styles.css              # Shared styles for all pages
 │   ├── js/
@@ -19,14 +20,23 @@ generative-art/
 │       ├── gif.js                  # GIF export library
 │       └── gif.worker.js           # GIF worker
 │
+├── tests/
+│   └── <generator-id>/             # Unit tests for that generator's pure modules
+│
 └── generators/
     ├── manifest.js                 # THE registry - one entry per generator
     └── <generator-id>/
         ├── index.html              # Generator UI page
         ├── main.js                 # Generator logic
         ├── preview.js              # Gallery card preview (+ optional favicon)
-        └── preview.css             # Gallery card placeholder styling
+        ├── preview.css             # Gallery card placeholder styling
+        └── *.js                    # Optional: extra modules owned by this generator
 ```
+
+A generator may add its own modules beyond `main.js` - `contour-map` splits its
+geometry into `field.js` and `contours.js` so both can be unit tested. Load them
+before `main.js` in that generator's `index.html`. They stay inside the
+generator's directory; nothing shared changes.
 
 URLs follow the directory layout: `/generators/<generator-id>/`.
 
@@ -87,6 +97,7 @@ Each generator lives in `generators/<id>/`:
 | kaleidoscope | Kaleidoscope patterns | No | PNG, SVG |
 | lissajous-weave | Lissajous curve patterns | No | PNG, SVG |
 | voronoi-tiles | Voronoi diagram tiles | No | PNG, SVG |
+| contour-map | Topographic contours over a scalar field | Yes (breathe) | PNG, SVG, GIF, WebM |
 
 ## utils.js - Shared Utilities
 
