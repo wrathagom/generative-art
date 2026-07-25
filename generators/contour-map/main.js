@@ -217,6 +217,7 @@ function generateArt(seed = null) {
     setFaviconFromCanvas(canvas);
 
     if (settings.animationMode !== 'none') startAnimation();
+    updateToggleButton();
 }
 
 function drawFrame(t) {
@@ -224,6 +225,20 @@ function drawFrame(t) {
     const palette = getColorScheme();
     const canvas = document.getElementById('canvas');
     renderCanvas(canvas.getContext('2d'), settings, palette, buildContours(settings, t));
+}
+
+// The button ships hidden; reveal it only when there is something to pause.
+function updateToggleButton() {
+    const button = document.getElementById('toggleButton');
+    if (!button) return;
+
+    if (readSettings().animationMode === 'none') {
+        button.style.display = 'none';
+        return;
+    }
+
+    button.style.display = 'inline-flex';
+    button.textContent = animating ? 'Pause' : 'Play';
 }
 
 function startAnimation() {
@@ -238,16 +253,14 @@ function startAnimation() {
     };
 
     animationHandle = requestAnimationFrame(step);
-    const button = document.getElementById('toggleButton');
-    if (button) button.textContent = 'Pause';
+    updateToggleButton();
 }
 
 function stopAnimation() {
     animating = false;
     if (animationHandle) cancelAnimationFrame(animationHandle);
     animationHandle = null;
-    const button = document.getElementById('toggleButton');
-    if (button) button.textContent = 'Play';
+    updateToggleButton();
 }
 
 function toggleAnimation() {
