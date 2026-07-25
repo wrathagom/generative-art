@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { bumpWeight } from '../../generators/contour-map/field.js';
 import { clampHeight, createControlPoints } from '../../generators/contour-map/field.js';
+import {
+    heightAtTime, createFieldGrid, sampleField, fieldRange, applyMargin,
+} from '../../generators/contour-map/field.js';
 
 // Deterministic stand-in for utils.js `random()`.
 function makeRng(values) {
@@ -126,10 +129,6 @@ describe('createControlPoints', () => {
     });
 });
 
-import {
-    heightAtTime, createFieldGrid, sampleField, fieldRange, applyMargin,
-} from '../../generators/contour-map/field.js';
-
 const POINT = (over) => ({ x: 0, y: 0, radius: 40, baseHeight: 10, phase: 0, harmonic: 1, ...over });
 
 describe('heightAtTime', () => {
@@ -150,6 +149,12 @@ describe('heightAtTime', () => {
             const p = POINT({ baseHeight: 100, phase: 1.1, harmonic });
             expect(heightAtTime(p, 0.9, loop, 0.5)).toBeCloseTo(heightAtTime(p, 0.9 + loop, loop, 0.5));
         }
+    });
+
+    it('separates points that differ only in phase', () => {
+        const a = POINT({ baseHeight: 100, phase: 0, harmonic: 1 });
+        const b = POINT({ baseHeight: 100, phase: Math.PI, harmonic: 1 });
+        expect(heightAtTime(a, 1, 6, 0.5)).not.toBeCloseTo(heightAtTime(b, 1, 6, 0.5));
     });
 });
 
@@ -243,6 +248,7 @@ describe('fieldRange', () => {
         grid.values.fill(5);
         grid.values[2 * grid.cols + 2] = 11;
         grid.values[3 * grid.cols + 3] = -4;
+        applyMargin(grid, 9999); // ring far above the interior max, so exclusion is load-bearing
         expect(fieldRange(grid)).toEqual({ min: -4, max: 11 });
     });
 });
