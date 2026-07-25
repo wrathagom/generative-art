@@ -109,6 +109,83 @@ function renderCanvas(ctx, settings, palette, contoursByLevel) {
     }
 }
 
+function loopsToPathData(loops) {
+    return loops
+        .map((loop) => {
+            if (!loop.length) return '';
+            const head = `M ${loop[0].x.toFixed(2)} ${loop[0].y.toFixed(2)}`;
+            const rest = loop.slice(1)
+                .map((p) => `L ${p.x.toFixed(2)} ${p.y.toFixed(2)}`)
+                .join(' ');
+            return `${head} ${rest} Z`;
+        })
+        .filter(Boolean)
+        .join(' ');
+}
+
+// Built from the same loop arrays as the canvas, in the same order, with the
+// same fill rule - that shared origin is what keeps SVG and canvas identical.
+function buildSvg(settings, palette, contoursByLevel) {
+    const { width, height, bandFillMode, lineColorMode } = settings;
+    const defs = [];
+    const body = [];
+
+    const fillRef = (index) => {
+        const color = bandColorAt(index, palette);
+        if (bandFillMode !== 'gradient') return color;
+        const id = `bandGradient${index}`;
+        defs.push(
+            `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="${height}" gradientUnits="userSpaceOnUse">` +
+            `<stop offset="0" stop-color="${color}"/>` +
+            `<stop offset="1" stop-color="${bandColorAt(index + 1, palette)}"/>` +
+            `</linearGradient>`
+        );
+        return `url(#${id})`;
+    };
+
+    if (bandFillMode !== 'none') {
+        body.push(`<rect x="0" y="0" width="${width}" height="${height}" fill="${fillRef(0)}"/>`);
+        contoursByLevel.forEach((loops, index) => {
+            const d = loopsToPathData(loops);
+            if (d) body.push(`<path d="${d}" fill="${fillRef(index + 1)}" fill-rule="evenodd"/>`);
+        });
+    }
+
+    if (lineColorMode !== 'none') {
+        contoursByLevel.forEach((loops, index) => {
+            const d = loopsToPathData(loops);
+            if (!d) return;
+            const stroke = lineColorMode === 'palette'
+                ? palette[index % palette.length]
+                : palette[0];
+            body.push(
+                `<path d="${d}" fill="none" stroke="${stroke}" ` +
+                `stroke-width="${settings.lineWeight}" stroke-linejoin="round"/>`
+            );
+        });
+    }
+
+    return `<?xml version="1.0" encoding="utf-8" ?>\n` +
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" ` +
+        `viewBox="0 0 ${width} ${height}">\n` +
+        (defs.length ? `<defs>${defs.join('')}</defs>\n` : '') +
+        `${body.join('\n')}\n</svg>`;
+}
+
+function downloadArt() {
+    downloadCanvasAsPng(document.getElementById('canvas'), 'contour-map-art.png');
+}
+
+function downloadSVG() {
+    const settings = readSettings();
+    const palette = getColorScheme();
+    downloadSvgContent(buildSvg(settings, palette, buildContours(settings, 0)), 'contour-map-art.svg');
+}
+
+function handleShare() {
+    shareArt(FORM_INPUT_IDS, currentSeed);
+}
+
 function generateArt(seed = null) {
     stopAnimation();
     currentSeed = seed !== null ? seed : generateSeed();
