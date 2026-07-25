@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flow Field Generator</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Circle Packing Generator</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
 </head>
 <body>
     <div class="container">
         <div class="generator-container">
             <div class="page-actions">
-                <a href="index.html" class="back-button">← Back to Gallery</a>
+                <a href="../../" class="back-button">← Back to Gallery</a>
                 <button type="button" class="theme-toggle" data-theme-toggle>Theme: System</button>
             </div>
 
             <div class="generator-header">
-                <h1>Flow Field Generator</h1>
-                <p>Trace particles through a flowing vector field for organic ribbons</p>
+                <h1>Circle Packing Generator</h1>
+                <p>Grow circles until they collide for dense, tactile compositions</p>
             </div>
 
             <div class="controls-panel">
@@ -40,73 +40,61 @@
                 </details>
 
                 <details class="control-section" open>
-                    <summary>Flow Field</summary>
+                    <summary>Circle Packing</summary>
                     <div class="control-section-content">
                         <div class="grid-layout">
                             <div class="control-group">
-                                <label for="particleCount">Particle Count</label>
-                                <input type="number" id="particleCount" value="900" min="50" max="4000">
-                                <small>Number of traces drawn across the field</small>
+                                <label for="maxCircles">Target Circles</label>
+                                <input type="number" id="maxCircles" value="220" min="20" max="1200">
+                                <small>Target number of circles to place</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="steps">Steps per Particle</label>
-                                <input type="number" id="steps" value="120" min="20" max="400">
-                                <small>How long each ribbon travels</small>
+                                <label for="maxAttempts">Max Attempts</label>
+                                <input type="number" id="maxAttempts" value="5000" min="500" max="20000">
+                                <small>Attempts to find circle placements</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="stepSize">Step Size (px)</label>
-                                <input type="number" id="stepSize" value="6" min="1" max="20">
-                                <small>Distance moved each step</small>
+                                <label for="minRadius">Min Radius (px)</label>
+                                <input type="number" id="minRadius" value="8" min="2" max="200">
+                                <small>Smallest circle size</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="fieldScale">Field Scale</label>
-                                <input type="number" id="fieldScale" value="0.004" min="0.001" max="0.02" step="0.001">
-                                <small>Higher values produce tighter curls</small>
+                                <label for="maxRadius">Max Radius (px)</label>
+                                <input type="number" id="maxRadius" value="90" min="5" max="400">
+                                <small>Largest circle size</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="lineWidth">Line Width (px)</label>
-                                <input type="number" id="lineWidth" value="1" min="1" max="6">
-                                <small>Stroke thickness for paths</small>
+                                <label for="padding">Padding (px)</label>
+                                <input type="number" id="padding" value="2" min="0" max="20">
+                                <small>Spacing between circles</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="lineOpacity">Line Opacity</label>
-                                <input type="number" id="lineOpacity" value="0.7" min="0.1" max="1" step="0.05">
-                                <small>Opacity per ribbon</small>
-                            </div>
-                        </div>
-                    </div>
-                </details>
-
-                <details class="control-section">
-                    <summary>Animation</summary>
-                    <div class="control-section-content">
-                        <div class="grid-layout">
-                            <div class="control-group">
-                                <label for="animationMode">Animation</label>
-                                <select id="animationMode">
-                                    <option value="none">None</option>
-                                    <option value="allGrow">All Paths Grow Together</option>
-                                    <option value="sequential">Sequential Paths</option>
-                                    <option value="staggered">Staggered Growth</option>
-                                </select>
-                                <small>How paths are drawn on canvas</small>
+                                <label for="fillOpacity">Fill Opacity</label>
+                                <input type="number" id="fillOpacity" value="0.85" min="0.1" max="1" step="0.05">
+                                <small>Transparency for circle fills</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="animationSpeed">Animation Speed</label>
-                                <input type="number" id="animationSpeed" value="30" min="1" max="120">
-                                <small>Frames per second for animation</small>
+                                <label for="showStroke">Outline Circles</label>
+                                <input type="checkbox" id="showStroke" checked>
+                                <small>Add a stroke around each circle</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="exportDuration">Export Duration (s)</label>
-                                <input type="number" id="exportDuration" value="5" min="1" max="30" step="1">
-                                <small>Duration for GIF/video export</small>
+                                <label for="strokeWidth">Stroke Width (px)</label>
+                                <input type="number" id="strokeWidth" value="1" min="0" max="6">
+                                <small>Outline thickness</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="strokeColor">Stroke Color</label>
+                                <input type="color" id="strokeColor" value="#111827">
+                                <small>Outline color for circles</small>
                             </div>
                         </div>
                     </div>
@@ -117,7 +105,7 @@
                     <div class="control-section-content">
                         <div class="control-group">
                             <label for="backgroundColor">Background Color</label>
-                            <input type="color" id="backgroundColor" value="#0f172a">
+                            <input type="color" id="backgroundColor" value="#f8fafc">
                             <small>Canvas background color</small>
                         </div>
 
@@ -125,7 +113,7 @@
                             <label>Custom Color Scheme</label>
                             <div id="colorInputs" class="color-inputs">
                                 <div class="color-input-group">
-                                    <input type="color" value="#38bdf8">
+                                    <input type="color" value="#ef4444">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
@@ -133,7 +121,7 @@
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#f43f5e">
+                                    <input type="color" value="#eab308">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
@@ -141,7 +129,7 @@
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#eab308">
+                                    <input type="color" value="#0ea5e9">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                             </div>
@@ -149,7 +137,7 @@
                                 <button type="button" class="add-color" id="addColorButton">Add Color</button>
                                 <button type="button" class="secondary" id="importColorsButton">Import from Coolors</button>
                             </div>
-                            <small>Colors used for the flow ribbons</small>
+                            <small>Palette used to fill circles</small>
                         </div>
                     </div>
                 </details>
@@ -169,11 +157,8 @@
 
                 <div class="button-group">
                     <button id="generateButton">Generate Art</button>
-                    <button class="secondary" id="toggleButton" style="display: none;">Pause</button>
                     <button class="secondary" id="downloadPngButton">Download PNG</button>
                     <button class="secondary" id="downloadSvgButton">Download SVG</button>
-                    <button class="secondary" id="downloadGifButton">Download GIF</button>
-                    <button class="secondary" id="recordWebmButton">Record WebM</button>
                     <button class="secondary" id="shareButton">Share</button>
                     <span id="shareFeedback" class="share-feedback"></span>
                 </div>
@@ -193,7 +178,7 @@
             </div>
             <div class="modal-body">
                 <label for="coolorsImportUrl">Coolors.co Palette URL</label>
-                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/38bdf8-f97316-f43f5e-22c55e-eab308">
+                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/ef4444-f97316-eab308-22c55e-0ea5e9">
                 <small>Paste a Coolors.co URL to import its colors</small>
             </div>
             <div class="modal-actions">
@@ -204,8 +189,8 @@
         </div>
     </div>
 
-    <script src="utils.js"></script>
-    <script src="flow-field.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="main.js"></script>
     <script src="https://cdn.counter.dev/script.js" data-id="af667829-e0c0-4f79-a071-b16af6abfd49" data-utcoffset="-5"></script>
 </body>
 </html>

@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bubbles Generator</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Code Rain Generator</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
 </head>
 <body>
     <div class="container">
         <div class="generator-container">
             <div class="page-actions">
-                <a href="index.html" class="back-button">← Back to Gallery</a>
+                <a href="../../" class="back-button">← Back to Gallery</a>
                 <button type="button" class="theme-toggle" data-theme-toggle>Theme: System</button>
             </div>
 
             <div class="generator-header">
-                <h1>Bubbles Generator</h1>
-                <p>Scatter layered bubbles with size ranges, fills, and overlap modes</p>
+                <h1>Code Rain Generator</h1>
+                <p>Create a matrix-style rain of glyphs with adjustable speed, density, and colors</p>
             </div>
 
             <div class="controls-panel">
@@ -40,53 +40,43 @@
                 </details>
 
                 <details class="control-section" open>
-                    <summary>Bubbles</summary>
+                    <summary>Code Rain</summary>
                     <div class="control-section-content">
                         <div class="grid-layout">
                             <div class="control-group">
-                                <label for="bubbleCount">Number of Bubbles</label>
-                                <input type="number" id="bubbleCount" value="120" min="1" max="2000">
-                                <small>How many bubbles to draw</small>
+                                <label for="fontSize">Font Size (px)</label>
+                                <input type="number" id="fontSize" value="18" min="8" max="64">
+                                <small>Size of the falling glyphs</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="minRadius">Min Radius (px)</label>
-                                <input type="number" id="minRadius" value="8" min="1" max="500">
-                                <small>Smallest bubble size</small>
+                                <label for="speed">Frame Delay (ms)</label>
+                                <input type="number" id="speed" value="40" min="10" max="200">
+                                <small>Lower values move faster</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="maxRadius">Max Radius (px)</label>
-                                <input type="number" id="maxRadius" value="80" min="1" max="800">
-                                <small>Largest bubble size</small>
+                                <label for="trailOpacity">Trail Opacity</label>
+                                <input type="number" id="trailOpacity" value="0.08" min="0.01" max="0.3" step="0.01">
+                                <small>Higher values shorten trails</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="bubbleStyle">Bubble Style</label>
-                                <select id="bubbleStyle">
-                                    <option value="filled" selected>Filled</option>
-                                    <option value="outline">Outline</option>
-                                    <option value="random">Random</option>
-                                </select>
-                                <small>Filled, outline, or mixed</small>
+                                <label for="density">Density</label>
+                                <input type="number" id="density" value="0.6" min="0.05" max="3" step="0.05">
+                                <small>Higher values draw more glyphs per column</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="strokeWidth">Outline Width (px)</label>
-                                <input type="number" id="strokeWidth" value="2" min="1" max="20">
-                                <small>Stroke thickness for outlines</small>
+                                <label for="glyphs">Glyph Set</label>
+                                <input type="text" id="glyphs" value="01アイウエオカキクケコサシスセソ">
+                                <small>Characters to use in the rain</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="overlapMode">Overlap Mode</label>
-                                <select id="overlapMode">
-                                    <option value="normal" selected>Normal</option>
-                                    <option value="add">Additive</option>
-                                    <option value="subtract">Subtract</option>
-                                    <option value="intersect">Intersect</option>
-                                    <option value="random">Random Per Bubble</option>
-                                </select>
-                                <small>Blend style for overlapping bubbles</small>
+                                <label for="textColor">Text Color</label>
+                                <input type="color" id="textColor" value="#6dff7a">
+                                <small>Used when only one color is provided</small>
                             </div>
                         </div>
                     </div>
@@ -95,18 +85,10 @@
                 <details class="control-section">
                     <summary>Animation</summary>
                     <div class="control-section-content">
-                        <div class="grid-layout">
-                            <div class="control-group">
-                                <label for="animateBubbles">Animate Bubbles</label>
-                                <input type="checkbox" id="animateBubbles">
-                                <small>Enable gentle motion with wall bounces</small>
-                            </div>
-
-                            <div class="control-group">
-                                <label for="bubbleSpeed">Bubble Speed (px/sec)</label>
-                                <input type="number" id="bubbleSpeed" value="40" min="0" max="300" step="1">
-                                <small>Speed for animated bubbles</small>
-                            </div>
+                        <div class="control-group">
+                            <label for="exportDuration">Export Duration (seconds)</label>
+                            <input type="number" id="exportDuration" value="5" min="1" max="20" step="1">
+                            <small>Used for GIF or video exports</small>
                         </div>
                     </div>
                 </details>
@@ -116,7 +98,7 @@
                     <div class="control-section-content">
                         <div class="control-group">
                             <label for="backgroundColor">Background Color</label>
-                            <input type="color" id="backgroundColor" value="#0b0f1a">
+                            <input type="color" id="backgroundColor" value="#040a06">
                             <small>Canvas background color</small>
                         </div>
 
@@ -124,23 +106,19 @@
                             <label>Custom Color Scheme</label>
                             <div id="colorInputs" class="color-inputs">
                                 <div class="color-input-group">
-                                    <input type="color" value="#FF6B6B">
+                                    <input type="color" value="#6DFF7A">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#FECA57">
+                                    <input type="color" value="#3DDC84">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#54A0FF">
+                                    <input type="color" value="#00B894">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#5F27CD">
-                                    <button type="button" class="remove-color">Remove</button>
-                                </div>
-                                <div class="color-input-group">
-                                    <input type="color" value="#1DD1A1">
+                                    <input type="color" value="#00CEC9">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                             </div>
@@ -148,7 +126,7 @@
                                 <button type="button" class="add-color" id="addColorButton">Add Color</button>
                                 <button type="button" class="secondary" id="importColorsButton">Import from Coolors</button>
                             </div>
-                            <small>Colors used for bubbles</small>
+                            <small>Colors used when palette mode is selected</small>
                         </div>
                     </div>
                 </details>
@@ -167,9 +145,11 @@
                 </details>
 
                 <div class="button-group">
-                    <button id="generateButton">Generate Art</button>
+                    <button id="generateButton">Generate</button>
+                    <button class="secondary" id="toggleButton">Stop</button>
                     <button class="secondary" id="downloadPngButton">Download PNG</button>
-                    <button class="secondary" id="downloadSvgButton">Download SVG</button>
+                    <button class="secondary" id="downloadGifButton">Download GIF</button>
+                    <button class="secondary" id="recordWebmButton">Record WebM</button>
                     <button class="secondary" id="shareButton">Share</button>
                     <span id="shareFeedback" class="share-feedback"></span>
                 </div>
@@ -189,7 +169,7 @@
             </div>
             <div class="modal-body">
                 <label for="coolorsImportUrl">Coolors.co Palette URL</label>
-                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/ff6b6b-feca57-54a0ff-5f27cd-1dd1a1">
+                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/6dff7a-3ddc84-00b894-00cec9-00a8ff">
                 <small>Paste a Coolors.co URL to import its colors</small>
             </div>
             <div class="modal-actions">
@@ -200,8 +180,8 @@
         </div>
     </div>
 
-    <script src="utils.js"></script>
-    <script src="bubbles.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="main.js"></script>
     <script src="https://cdn.counter.dev/script.js" data-id="af667829-e0c0-4f79-a071-b16af6abfd49" data-utcoffset="-5"></script>
 </body>
 </html>

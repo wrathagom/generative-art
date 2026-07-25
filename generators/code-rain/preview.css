@@ -1,0 +1,16 @@
+/* Placeholder styling shown behind the preview canvas while it paints. */
+[data-preview="code-rain"] {
+    background: linear-gradient(180deg, #020a05 0%, #04160c 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+[data-preview="code-rain"]::after {
+    content: "101010";
+    position: absolute;
+    inset: 20% 10% auto;
+    color: rgba(109, 255, 122, 0.6);
+    font-family: "Courier New", monospace;
+    font-size: 2rem;
+    letter-spacing: 0.2rem;
+}

@@ -1,0 +1,14 @@
+/* Placeholder styling shown behind the preview canvas while it paints. */
+[data-preview="kaleidoscope"] {
+    background: conic-gradient(from 90deg at 50% 50%, #f97316, #f43f5e, #38bdf8, #a855f7, #22c55e, #f97316);
+    position: relative;
+    overflow: hidden;
+}
+
+[data-preview="kaleidoscope"]::after {
+    content: "";
+    position: absolute;
+    inset: 25%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+}

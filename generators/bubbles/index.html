@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Circle Packing Generator</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Bubbles Generator</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
 </head>
 <body>
     <div class="container">
         <div class="generator-container">
             <div class="page-actions">
-                <a href="index.html" class="back-button">← Back to Gallery</a>
+                <a href="../../" class="back-button">← Back to Gallery</a>
                 <button type="button" class="theme-toggle" data-theme-toggle>Theme: System</button>
             </div>
 
             <div class="generator-header">
-                <h1>Circle Packing Generator</h1>
-                <p>Grow circles until they collide for dense, tactile compositions</p>
+                <h1>Bubbles Generator</h1>
+                <p>Scatter layered bubbles with size ranges, fills, and overlap modes</p>
             </div>
 
             <div class="controls-panel">
@@ -26,13 +26,13 @@
                         <div class="grid-layout">
                             <div class="control-group">
                                 <label for="displayWidth">Canvas Width (px)</label>
-                                <input type="number" id="displayWidth" value="1920" min="200" max="4000">
+                                <input type="number" id="displayWidth" value="1920" min="100" max="4000">
                                 <small>Width of the canvas in pixels</small>
                             </div>
 
                             <div class="control-group">
                                 <label for="displayHeight">Canvas Height (px)</label>
-                                <input type="number" id="displayHeight" value="1080" min="200" max="4000">
+                                <input type="number" id="displayHeight" value="1080" min="100" max="4000">
                                 <small>Height of the canvas in pixels</small>
                             </div>
                         </div>
@@ -40,61 +40,72 @@
                 </details>
 
                 <details class="control-section" open>
-                    <summary>Circle Packing</summary>
+                    <summary>Bubbles</summary>
                     <div class="control-section-content">
                         <div class="grid-layout">
                             <div class="control-group">
-                                <label for="maxCircles">Target Circles</label>
-                                <input type="number" id="maxCircles" value="220" min="20" max="1200">
-                                <small>Target number of circles to place</small>
-                            </div>
-
-                            <div class="control-group">
-                                <label for="maxAttempts">Max Attempts</label>
-                                <input type="number" id="maxAttempts" value="5000" min="500" max="20000">
-                                <small>Attempts to find circle placements</small>
+                                <label for="bubbleCount">Number of Bubbles</label>
+                                <input type="number" id="bubbleCount" value="120" min="1" max="2000">
+                                <small>How many bubbles to draw</small>
                             </div>
 
                             <div class="control-group">
                                 <label for="minRadius">Min Radius (px)</label>
-                                <input type="number" id="minRadius" value="8" min="2" max="200">
-                                <small>Smallest circle size</small>
+                                <input type="number" id="minRadius" value="8" min="1" max="500">
+                                <small>Smallest bubble size</small>
                             </div>
 
                             <div class="control-group">
                                 <label for="maxRadius">Max Radius (px)</label>
-                                <input type="number" id="maxRadius" value="90" min="5" max="400">
-                                <small>Largest circle size</small>
+                                <input type="number" id="maxRadius" value="80" min="1" max="800">
+                                <small>Largest bubble size</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="padding">Padding (px)</label>
-                                <input type="number" id="padding" value="2" min="0" max="20">
-                                <small>Spacing between circles</small>
+                                <label for="bubbleStyle">Bubble Style</label>
+                                <select id="bubbleStyle">
+                                    <option value="filled" selected>Filled</option>
+                                    <option value="outline">Outline</option>
+                                    <option value="random">Random</option>
+                                </select>
+                                <small>Filled, outline, or mixed</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="fillOpacity">Fill Opacity</label>
-                                <input type="number" id="fillOpacity" value="0.85" min="0.1" max="1" step="0.05">
-                                <small>Transparency for circle fills</small>
+                                <label for="strokeWidth">Outline Width (px)</label>
+                                <input type="number" id="strokeWidth" value="2" min="1" max="20">
+                                <small>Stroke thickness for outlines</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="showStroke">Outline Circles</label>
-                                <input type="checkbox" id="showStroke" checked>
-                                <small>Add a stroke around each circle</small>
+                                <label for="overlapMode">Overlap Mode</label>
+                                <select id="overlapMode">
+                                    <option value="normal" selected>Normal</option>
+                                    <option value="add">Additive</option>
+                                    <option value="subtract">Subtract</option>
+                                    <option value="intersect">Intersect</option>
+                                    <option value="random">Random Per Bubble</option>
+                                </select>
+                                <small>Blend style for overlapping bubbles</small>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section">
+                    <summary>Animation</summary>
+                    <div class="control-section-content">
+                        <div class="grid-layout">
+                            <div class="control-group">
+                                <label for="animateBubbles">Animate Bubbles</label>
+                                <input type="checkbox" id="animateBubbles">
+                                <small>Enable gentle motion with wall bounces</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="strokeWidth">Stroke Width (px)</label>
-                                <input type="number" id="strokeWidth" value="1" min="0" max="6">
-                                <small>Outline thickness</small>
-                            </div>
-
-                            <div class="control-group">
-                                <label for="strokeColor">Stroke Color</label>
-                                <input type="color" id="strokeColor" value="#111827">
-                                <small>Outline color for circles</small>
+                                <label for="bubbleSpeed">Bubble Speed (px/sec)</label>
+                                <input type="number" id="bubbleSpeed" value="40" min="0" max="300" step="1">
+                                <small>Speed for animated bubbles</small>
                             </div>
                         </div>
                     </div>
@@ -105,7 +116,7 @@
                     <div class="control-section-content">
                         <div class="control-group">
                             <label for="backgroundColor">Background Color</label>
-                            <input type="color" id="backgroundColor" value="#f8fafc">
+                            <input type="color" id="backgroundColor" value="#0b0f1a">
                             <small>Canvas background color</small>
                         </div>
 
@@ -113,23 +124,23 @@
                             <label>Custom Color Scheme</label>
                             <div id="colorInputs" class="color-inputs">
                                 <div class="color-input-group">
-                                    <input type="color" value="#ef4444">
+                                    <input type="color" value="#FF6B6B">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#f97316">
+                                    <input type="color" value="#FECA57">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#eab308">
+                                    <input type="color" value="#54A0FF">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#22c55e">
+                                    <input type="color" value="#5F27CD">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#0ea5e9">
+                                    <input type="color" value="#1DD1A1">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                             </div>
@@ -137,7 +148,7 @@
                                 <button type="button" class="add-color" id="addColorButton">Add Color</button>
                                 <button type="button" class="secondary" id="importColorsButton">Import from Coolors</button>
                             </div>
-                            <small>Palette used to fill circles</small>
+                            <small>Colors used for bubbles</small>
                         </div>
                     </div>
                 </details>
@@ -178,7 +189,7 @@
             </div>
             <div class="modal-body">
                 <label for="coolorsImportUrl">Coolors.co Palette URL</label>
-                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/ef4444-f97316-eab308-22c55e-0ea5e9">
+                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/ff6b6b-feca57-54a0ff-5f27cd-1dd1a1">
                 <small>Paste a Coolors.co URL to import its colors</small>
             </div>
             <div class="modal-actions">
@@ -189,8 +200,8 @@
         </div>
     </div>
 
-    <script src="utils.js"></script>
-    <script src="circle-packing.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="main.js"></script>
     <script src="https://cdn.counter.dev/script.js" data-id="af667829-e0c0-4f79-a071-b16af6abfd49" data-utcoffset="-5"></script>
 </body>
 </html>

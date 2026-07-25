@@ -1,28 +1,53 @@
 # Generative Art Gallery - Agent Guide
 
-This repo is a flat, static site: open `index.html` in a browser to use it. No build step required.
+This repo is a static site: open `index.html` in a browser to use it. No build step required.
 
 ## Project Structure
 
+Every generator is a self-contained directory. Shared code lives in `assets/`.
+The only file that knows about all generators is `generators/manifest.js`.
+
 ```
 generative-art/
-├── index.html              # Gallery landing page
-├── index.js                # Gallery page functionality
-├── styles.css              # Shared styles for all pages
-├── utils.js                # Shared utilities (see below)
-├── vendor/                 # Third-party libraries
-│   ├── gif.js              # GIF export library
-│   └── gif.worker.js       # GIF worker
+├── index.html                      # Gallery shell (cards are rendered by JS)
+├── assets/
+│   ├── css/styles.css              # Shared styles for all pages
+│   ├── js/
+│   │   ├── utils.js                # Shared utilities (see below)
+│   │   └── gallery.js              # Builds the gallery from the manifest
+│   └── vendor/                     # Third-party libraries
+│       ├── gif.js                  # GIF export library
+│       └── gif.worker.js           # GIF worker
 │
-├── [generator].html        # Generator UI pages
-├── [generator].js          # Generator logic
-│
-└── node_modules/           # Dev dependencies (puppeteer for headless export)
+└── generators/
+    ├── manifest.js                 # THE registry - one entry per generator
+    └── <generator-id>/
+        ├── index.html              # Generator UI page
+        ├── main.js                 # Generator logic
+        ├── preview.js              # Gallery card preview (+ optional favicon)
+        └── preview.css             # Gallery card placeholder styling
 ```
+
+URLs follow the directory layout: `/generators/<generator-id>/`.
+
+### Why it is shaped this way
+
+The gallery loads each card's `preview.js` and `preview.css` only when that card
+nears the viewport, so page cost stays flat as generators are added. Adding a
+generator touches exactly one shared file (`manifest.js`); `index.html` and
+`gallery.js` never need editing.
+
+### Path rules
+
+- Generator pages sit two levels deep, so they reference shared code as
+  `../../assets/...`.
+- `utils.js` resolves bundled assets against **its own** URL via `assetUrl()`,
+  not against the calling page. Anything in `assets/` must be referenced that
+  way so it keeps working regardless of page depth.
 
 ## Generators
 
-Each generator follows the pattern `name.html` + `name.js`:
+Each generator lives in `generators/<id>/`:
 
 | Generator | Description | Animation | Exports |
 |-----------|-------------|-----------|---------|
@@ -128,16 +153,31 @@ Automatically initialized on DOMContentLoaded. Uses `[data-theme-toggle]` button
 
 ## Creating a New Generator
 
-### 1. Create the HTML file
+Pick an id in kebab-case (e.g. `spiral-drift`) and create `generators/spiral-drift/`
+containing the four files below. Then add one entry to `generators/manifest.js`.
+Do not edit `index.html` or `gallery.js`.
 
-Copy an existing generator HTML as template. Required elements:
+### 1. Create `index.html`
+
+Copy an existing generator's `index.html` as a template. Required elements:
 - `<canvas id="canvas">` - The drawing canvas
 - `#colorInputs` - Container for color inputs
 - `#generateButton`, `#downloadPngButton`, `#shareButton`
 - `#coolorsModal` - Import modal (copy from existing)
-- Include `utils.js` before your generator JS
+- Include `../../assets/js/utils.js` before `main.js`
 
-### 2. Create the JS file
+The head and script tags should read:
+
+```html
+<link rel="stylesheet" href="../../assets/css/styles.css">
+...
+<a href="../../" class="back-button">&larr; Back to Gallery</a>
+...
+<script src="../../assets/js/utils.js"></script>
+<script src="main.js"></script>
+```
+
+### 2. Create `main.js`
 
 Minimal generator structure:
 
@@ -201,9 +241,51 @@ window.addEventListener('load', () => {
 });
 ```
 
-### 3. Add to gallery
+### 3. Create `preview.js`
 
-Link from `index.html` in the gallery grid.
+Draws the gallery card. The gallery injects this file lazily, so it must
+register itself rather than expecting to be called:
+
+```javascript
+registerGeneratorPreview('spiral-drift', {
+    preview(ctx, width, height) {
+        // Cheap, representative sketch - runs for every visible card.
+        // Seeded helpers (random(), randint()) are available.
+    },
+
+    // Optional. Generators that supply one join the gallery's randomised favicon.
+    favicon(ctx, size) {
+        // ...
+    },
+});
+```
+
+### 4. Create `preview.css`
+
+Placeholder styling shown behind the card canvas. Key it off the data
+attribute, not a class:
+
+```css
+[data-preview="spiral-drift"] {
+    background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+}
+```
+
+The gallery always requests this file, so create it even if it only holds a
+background - a missing file logs a 404.
+
+### 5. Register it
+
+Add one entry to `generators/manifest.js`. Position in the array controls
+position in the gallery:
+
+```javascript
+{
+    id: 'spiral-drift',
+    title: 'Spiral Drift',
+    description: 'One-line blurb shown on the gallery card',
+},
+```
 
 ## Adding Animation Support
 
@@ -235,6 +317,11 @@ For animated generators:
 - **Seeded randomness**: Use `seedRng()`, `random()`, `randint()` for reproducible results
 - **Event listeners**: Wire via JS, not inline HTML handlers
 - **No build step**: Keep it vanilla HTML/CSS/JS
+- **Self-contained generators**: A generator's files live in its own directory.
+  Resist adding per-generator cases to `gallery.js` or `assets/css/styles.css` -
+  that is the pattern this layout exists to avoid
+- **One registry**: `generators/manifest.js` is the only shared file a new
+  generator should touch
 - **ASCII only**: Use ASCII in edits unless Unicode is required
 - **SVG export**: Should match the canvas output exactly
 
@@ -250,7 +337,7 @@ For animated generators:
 
 Add `?autodownload=png` (or svg, gif, webm) to URL for programmatic export:
 ```
-flow-field.html?seed=12345&autodownload=png
+generators/flow-field/?seed=12345&autodownload=png
 ```
 
 ## Common Patterns

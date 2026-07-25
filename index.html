@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generative Art Gallery</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
     <div class="container">
@@ -18,103 +18,17 @@
             </div>
         </header>
 
-        <div class="gallery">
-            <a class="art-card" href="chaotic-lines.html">
-                <div class="card-preview chaotic-preview" data-preview="chaotic">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Chaotic Lines</h2>
-                <p>Create stunning abstract art with randomly oriented lines in customizable grids</p>
-            </a>
-
-            <a class="art-card" href="diagonal-lines.html">
-                <div class="card-preview diagonal-preview" data-preview="diagonal">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Diagonal Lines</h2>
-                <p>Generate mesmerizing patterns with diagonal lines that form intricate shapes</p>
-            </a>
-
-            <a class="art-card" href="joy-division.html">
-                <div class="card-preview joy-preview" data-preview="joy">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Joy Division Waves</h2>
-                <p>Create iconic wavy line art inspired by the Unknown Pleasures album cover</p>
-            </a>
-
-            <a class="art-card" href="bubbles.html">
-                <div class="card-preview bubbles-preview" data-preview="bubbles">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Bubbles</h2>
-                <p>Scatter layered bubbles with size ranges, fills, and overlap modes</p>
-            </a>
-
-            <a class="art-card" href="code-rain.html">
-                <div class="card-preview matrix-preview" data-preview="code-rain">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Code Rain</h2>
-                <p>Create a matrix-style cascade of glowing glyphs</p>
-            </a>
-
-            <a class="art-card" href="flow-field.html">
-                <div class="card-preview flow-preview" data-preview="flow">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Flow Field</h2>
-                <p>Trace particles through a flowing vector field for organic ribbons</p>
-            </a>
-
-            <a class="art-card" href="voronoi-tiles.html">
-                <div class="card-preview voronoi-preview" data-preview="voronoi">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Voronoi Tiles</h2>
-                <p>Paint cell neighborhoods around scattered seeds for stained-glass mosaics</p>
-            </a>
-
-            <a class="art-card" href="circle-packing.html">
-                <div class="card-preview packing-preview" data-preview="packing">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Circle Packing</h2>
-                <p>Grow circles until they collide for dense, tactile compositions</p>
-            </a>
-
-            <a class="art-card" href="halftone-grid.html">
-                <div class="card-preview halftone-preview" data-preview="halftone">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Halftone Grid</h2>
-                <p>Size dots across a grid using noise, waves, or radial falloff</p>
-            </a>
-
-            <a class="art-card" href="lissajous-weave.html">
-                <div class="card-preview lissajous-preview" data-preview="lissajous">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Lissajous Weave</h2>
-                <p>Layer parametric loops to build an interlaced weave</p>
-            </a>
-
-            <a class="art-card" href="kaleidoscope.html">
-                <div class="card-preview kaleido-preview" data-preview="kaleido">
-                    <canvas class="preview-canvas" aria-hidden="true"></canvas>
-                </div>
-                <h2>Kaleidoscope</h2>
-                <p>Mirror radial strokes across wedges for kaleidoscopic bursts</p>
-            </a>
-        </div>
+        <!-- Cards are built from generators/manifest.js by gallery.js. -->
+        <div class="gallery"></div>
 
         <footer>
             <p>Built with HTML5 Canvas and JavaScript</p>
         </footer>
     </div>
 
-    <script src="utils.js"></script>
-    <script src="index.js"></script>
+    <script src="assets/js/utils.js"></script>
+    <script src="generators/manifest.js"></script>
+    <script src="assets/js/gallery.js"></script>
     <script src="https://cdn.counter.dev/script.js" data-id="af667829-e0c0-4f79-a071-b16af6abfd49" data-utcoffset="-5"></script>
 </body>
 </html>

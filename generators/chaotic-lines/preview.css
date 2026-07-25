@@ -1,0 +1,4 @@
+/* Placeholder styling shown behind the preview canvas while it paints. */
+[data-preview="chaotic-lines"] {
+    background: linear-gradient(45deg, #EF476F 0%, #FFD166 25%, #06D6A0 50%, #118AB2 75%, #073B4C 100%);
+}

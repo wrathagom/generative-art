@@ -3,20 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lissajous Weave Generator</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>Halftone Grid Generator</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
 </head>
 <body>
     <div class="container">
         <div class="generator-container">
             <div class="page-actions">
-                <a href="index.html" class="back-button">← Back to Gallery</a>
+                <a href="../../" class="back-button">← Back to Gallery</a>
                 <button type="button" class="theme-toggle" data-theme-toggle>Theme: System</button>
             </div>
 
             <div class="generator-header">
-                <h1>Lissajous Weave Generator</h1>
-                <p>Layer parametric loops to build an interlaced weave</p>
+                <h1>Halftone Grid Generator</h1>
+                <p>Size dots across a grid using noise, waves, or radial falloff</p>
             </div>
 
             <div class="controls-panel">
@@ -40,55 +40,50 @@
                 </details>
 
                 <details class="control-section" open>
-                    <summary>Lissajous Weave</summary>
+                    <summary>Halftone Grid</summary>
                     <div class="control-section-content">
                         <div class="grid-layout">
                             <div class="control-group">
-                                <label for="layers">Layer Count</label>
-                                <input type="number" id="layers" value="6" min="1" max="20">
-                                <small>Number of loops to draw</small>
+                                <label for="spacing">Dot Spacing (px)</label>
+                                <input type="number" id="spacing" value="26" min="6" max="120">
+                                <small>Distance between dot centers</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="pointsPerPath">Points per Loop</label>
-                                <input type="number" id="pointsPerPath" value="480" min="100" max="2000">
-                                <small>Smoothness of each curve</small>
+                                <label for="minRadius">Min Radius (px)</label>
+                                <input type="number" id="minRadius" value="2" min="1" max="30">
+                                <small>Smallest dot size</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="aFrequency">X Frequency</label>
-                                <input type="number" id="aFrequency" value="3" min="1" max="12">
-                                <small>Horizontal oscillations</small>
+                                <label for="maxRadius">Max Radius (px)</label>
+                                <input type="number" id="maxRadius" value="14" min="2" max="60">
+                                <small>Largest dot size</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="bFrequency">Y Frequency</label>
-                                <input type="number" id="bFrequency" value="4" min="1" max="12">
-                                <small>Vertical oscillations</small>
+                                <label for="noiseScale">Noise Scale</label>
+                                <input type="number" id="noiseScale" value="0.012" min="0.001" max="0.05" step="0.001">
+                                <small>Controls variation frequency</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="phase">Base Phase (deg)</label>
-                                <input type="number" id="phase" value="45" min="0" max="360">
-                                <small>Phase offset for the first loop</small>
+                                <label for="patternMode">Pattern Mode</label>
+                                <select id="patternMode">
+                                    <option value="noise" selected>Noise</option>
+                                    <option value="radial">Radial</option>
+                                    <option value="wave">Wave</option>
+                                </select>
+                                <small>How dot sizes are distributed</small>
                             </div>
 
                             <div class="control-group">
-                                <label for="phaseStep">Phase Step (deg)</label>
-                                <input type="number" id="phaseStep" value="20" min="0" max="180">
-                                <small>Rotation between consecutive loops</small>
-                            </div>
-
-                            <div class="control-group">
-                                <label for="amplitude">Amplitude (%)</label>
-                                <input type="number" id="amplitude" value="78" min="20" max="95">
-                                <small>Size of the loop relative to canvas</small>
-                            </div>
-
-                            <div class="control-group">
-                                <label for="lineWidth">Line Width (px)</label>
-                                <input type="number" id="lineWidth" value="2" min="1" max="8">
-                                <small>Stroke weight for the weave</small>
+                                <label for="dotShape">Dot Shape</label>
+                                <select id="dotShape">
+                                    <option value="circle" selected>Circle</option>
+                                    <option value="square">Square</option>
+                                </select>
+                                <small>Geometry of each dot</small>
                             </div>
                         </div>
                     </div>
@@ -99,7 +94,7 @@
                     <div class="control-section-content">
                         <div class="control-group">
                             <label for="backgroundColor">Background Color</label>
-                            <input type="color" id="backgroundColor" value="#0b1020">
+                            <input type="color" id="backgroundColor" value="#0f172a">
                             <small>Canvas background color</small>
                         </div>
 
@@ -107,11 +102,11 @@
                             <label>Custom Color Scheme</label>
                             <div id="colorInputs" class="color-inputs">
                                 <div class="color-input-group">
-                                    <input type="color" value="#f43f5e">
+                                    <input type="color" value="#f9a8d4">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#f97316">
+                                    <input type="color" value="#facc15">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
@@ -119,11 +114,11 @@
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#a855f7">
+                                    <input type="color" value="#a78bfa">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                                 <div class="color-input-group">
-                                    <input type="color" value="#22c55e">
+                                    <input type="color" value="#34d399">
                                     <button type="button" class="remove-color">Remove</button>
                                 </div>
                             </div>
@@ -131,7 +126,7 @@
                                 <button type="button" class="add-color" id="addColorButton">Add Color</button>
                                 <button type="button" class="secondary" id="importColorsButton">Import from Coolors</button>
                             </div>
-                            <small>Palette used for each loop</small>
+                            <small>Palette used for dot fills</small>
                         </div>
                     </div>
                 </details>
@@ -172,7 +167,7 @@
             </div>
             <div class="modal-body">
                 <label for="coolorsImportUrl">Coolors.co Palette URL</label>
-                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/f43f5e-f97316-38bdf8-a855f7-22c55e">
+                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/f9a8d4-facc15-38bdf8-a78bfa-34d399">
                 <small>Paste a Coolors.co URL to import its colors</small>
             </div>
             <div class="modal-actions">
@@ -183,8 +178,8 @@
         </div>
     </div>
 
-    <script src="utils.js"></script>
-    <script src="lissajous-weave.js"></script>
+    <script src="../../assets/js/utils.js"></script>
+    <script src="main.js"></script>
     <script src="https://cdn.counter.dev/script.js" data-id="af667829-e0c0-4f79-a071-b16af6abfd49" data-utcoffset="-5"></script>
 </body>
 </html>

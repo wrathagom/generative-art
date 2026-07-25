@@ -1,4 +1,22 @@
 // =============================================================================
+// ASSET RESOLUTION
+// =============================================================================
+
+// Resolve bundled assets relative to THIS script, not to the calling document.
+// Pages live at varying depths (/index.html, /generators/<name>/index.html), so
+// document-relative paths would break as soon as a page moved. document.currentScript
+// is only readable during initial execution, so capture it once at load time.
+const ASSET_BASE = (() => {
+    const script = document.currentScript;
+    return new URL('.', script ? script.src : window.location.href);
+})();
+
+// Path is relative to assets/js/ (where this file lives).
+function assetUrl(relativePath) {
+    return new URL(relativePath, ASSET_BASE).href;
+}
+
+// =============================================================================
 // SEEDED RANDOM NUMBER GENERATOR
 // =============================================================================
 
@@ -795,7 +813,7 @@ function loadGifLibrary() {
     if (!gifLibraryPromise) {
         gifLibraryPromise = new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = 'vendor/gif.js';
+            script.src = assetUrl('../vendor/gif.js');
             script.onload = resolve;
             script.onerror = () => reject(new Error('Failed to load GIF library.'));
             document.head.appendChild(script);
@@ -848,7 +866,7 @@ async function exportGif(options) {
     const gif = new GIF({
         workers: 2,
         quality: 10,
-        workerScript: 'vendor/gif.worker.js',
+        workerScript: assetUrl('../vendor/gif.worker.js'),
         width: canvas.width,
         height: canvas.height
     });

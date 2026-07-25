@@ -1,0 +1,16 @@
+/* Placeholder styling shown behind the preview canvas while it paints. */
+[data-preview="lissajous-weave"] {
+    background: radial-gradient(circle at center, rgba(168, 85, 247, 0.3), rgba(15, 23, 42, 0) 60%),
+        linear-gradient(135deg, #0b1020 0%, #1e1b4b 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+[data-preview="lissajous-weave"]::after {
+    content: "";
+    position: absolute;
+    inset: 20% 15%;
+    border: 2px solid rgba(244, 63, 94, 0.6);
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.3);
+}

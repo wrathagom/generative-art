@@ -7,7 +7,7 @@ apply to those components.
 
 gif.js.optimized (used for GIF export)
 Source: https://github.com/terikon/gif.js.optimized
-Files: vendor/gif.js, vendor/gif.worker.js
+Files: assets/vendor/gif.js, assets/vendor/gif.worker.js
 License: MIT
 
 The MIT License (MIT)

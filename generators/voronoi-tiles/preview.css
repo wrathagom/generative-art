@@ -1,0 +1,5 @@
+/* Placeholder styling shown behind the preview canvas while it paints. */
+[data-preview="voronoi-tiles"] {
+    background: conic-gradient(from 180deg at 50% 50%, #f97316, #0ea5e9, #e11d48, #22c55e, #a855f7, #f97316);
+    filter: saturate(1.1);
+}

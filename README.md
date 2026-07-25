@@ -6,13 +6,15 @@ A small, static gallery of canvas-based generative art experiments. Each generat
 
 Open `index.html` in a browser and pick a generator card.
 
-## Included Generators
+## Layout
 
-- Chaotic Lines: randomized line grids with palette controls
-- Diagonal Lines: diagonal grids with optional diamond fills
-- Joy Division Waves: wavy line fields inspired by Unknown Pleasures
-- Bubbles: layered circles with size ranges and blend modes
-- Code Rain: matrix-style glyph cascade with adjustable trails
+Each generator is a self-contained directory under `generators/`, served at
+`/generators/<generator-id>/`. Shared styles, utilities, and vendored libraries
+live under `assets/`.
+
+`generators/manifest.js` is the registry the gallery builds itself from - it is
+the current list of generators, and the only shared file adding one has to
+touch. See `AGENTS.md` for the full layout and how to add a generator.
 
 ## Notes
 
