@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { marchingSquares } from '../../generators/contour-map/contours.js';
+import {
+    marchingSquares, linkSegments, traceContours, gridLoopsToCanvas,
+} from '../../generators/contour-map/contours.js';
+import {
+    createFieldGrid, sampleField, applyMargin,
+} from '../../generators/contour-map/field.js';
 
 // A 2x2 grid is exactly one cell. `values` is row-major: [tl, tr, bl, br].
 function oneCell(tl, tr, bl, br) {
@@ -122,5 +127,126 @@ describe('marchingSquares', () => {
                 else expect(cross).toBeGreaterThan(0);
             }
         }
+    });
+});
+
+// Four segments walking a unit square anticlockwise in screen space.
+const SQUARE = (ox = 0) => [
+    { x1: ox + 0, y1: 0, x2: ox + 1, y2: 0 },
+    { x1: ox + 1, y1: 0, x2: ox + 1, y2: 1 },
+    { x1: ox + 1, y1: 1, x2: ox + 0, y2: 1 },
+    { x1: ox + 0, y1: 1, x2: ox + 0, y2: 0 },
+];
+
+describe('linkSegments', () => {
+    // Pins traversal ORDER, not just point count: an open 4-point chain would
+    // satisfy a length-only assertion.
+    it('links a square into one closed loop in traversal order', () => {
+        const loops = linkSegments(SQUARE());
+        expect(loops).toHaveLength(1);
+        expect(loops[0]).toEqual([
+            { x: 0, y: 0 },
+            { x: 1, y: 0 },
+            { x: 1, y: 1 },
+            { x: 0, y: 1 },
+        ]);
+    });
+
+    it('keeps two disjoint squares separate', () => {
+        const loops = linkSegments([...SQUARE(0), ...SQUARE(10)]);
+        expect(loops).toHaveLength(2);
+        for (const loop of loops) expect(loop).toHaveLength(4);
+    });
+
+    it('links a square given in scrambled order', () => {
+        const [a, b, c, d] = SQUARE();
+        const loops = linkSegments([c, a, d, b]);
+        expect(loops).toHaveLength(1);
+        expect(loops[0]).toHaveLength(4);
+    });
+
+    it('tolerates tiny floating point drift between endpoints', () => {
+        const segments = SQUARE();
+        segments[1].x1 += 1e-12;
+        expect(linkSegments(segments)).toHaveLength(1);
+    });
+
+    it('discards a single segment as degenerate', () => {
+        expect(linkSegments([{ x1: 0, y1: 0, x2: 1, y2: 1 }])).toHaveLength(0);
+    });
+
+    it('discards a two-segment run as degenerate', () => {
+        expect(linkSegments([
+            { x1: 0, y1: 0, x2: 1, y2: 0 },
+            { x1: 1, y1: 0, x2: 0, y2: 0 },
+        ])).toHaveLength(0);
+    });
+
+    it('returns nothing for no segments', () => {
+        expect(linkSegments([])).toHaveLength(0);
+    });
+
+    // Documents a known limitation: an unclosed chain is still emitted. The
+    // margin ring is what guarantees this does not happen with real fields.
+    it('emits an unclosed chain as a loop', () => {
+        const loops = linkSegments([
+            { x1: 0, y1: 0, x2: 1, y2: 0 },
+            { x1: 1, y1: 0, x2: 2, y2: 0 },
+            { x1: 2, y1: 0, x2: 3, y2: 0 },
+        ]);
+        expect(loops).toHaveLength(1);
+        expect(loops[0]).toHaveLength(3);
+    });
+});
+
+describe('traceContours', () => {
+    // Linear falloff puts height 50 at exactly half the radius, so the contour
+    // must be a circle of radius 40 about the peak. This checks linking AND the
+    // grid-to-canvas conversion against real geometry, not just structure.
+    it('traces a circular contour around a radially symmetric peak', () => {
+        const grid = createFieldGrid(200, 200, 5);
+        sampleField(
+            grid,
+            [{ x: 100, y: 100, radius: 80, baseHeight: 100, phase: 0, harmonic: 1 }],
+            { falloff: 'linear', animate: false }
+        );
+        applyMargin(grid, -1000);
+
+        const loops = traceContours(grid, 50);
+        expect(loops).toHaveLength(1);
+
+        const [ring] = gridLoopsToCanvas(loops, 5);
+        expect(ring.length).toBeGreaterThan(20);
+        for (const point of ring) {
+            const r = Math.hypot(point.x - 100, point.y - 100);
+            expect(r).toBeGreaterThan(38);
+            expect(r).toBeLessThan(42);
+        }
+    });
+
+    it('returns nothing for a threshold above the whole field', () => {
+        const grid = createFieldGrid(200, 200, 5);
+        sampleField(
+            grid,
+            [{ x: 100, y: 100, radius: 80, baseHeight: 100, phase: 0, harmonic: 1 }],
+            { falloff: 'linear', animate: false }
+        );
+        applyMargin(grid, -1000);
+        expect(traceContours(grid, 500)).toHaveLength(0);
+    });
+});
+
+describe('gridLoopsToCanvas', () => {
+    it('shifts grid index 1 to the canvas origin and scales by cell', () => {
+        const loops = [[{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 3 }]];
+        expect(gridLoopsToCanvas(loops, 10)).toEqual([
+            [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 20 }],
+        ]);
+    });
+
+    it('leaves the input loops untouched', () => {
+        const loops = [[{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 2, y: 3 }]];
+        gridLoopsToCanvas(loops, 10);
+        expect(loops[0][0]).toEqual({ x: 1, y: 1 });
     });
 });

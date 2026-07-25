@@ -86,6 +86,57 @@ function marchingSquares(grid, threshold) {
     return segments;
 }
 
+// Endpoints of adjacent cells are computed from the same pair of corner values,
+// so they usually match bitwise. Quantising anyway costs nothing and protects
+// against drift - a mismatch here shows up as a gap in a filled band.
+const LINK_EPSILON = 1e-9;
+
+function key(x, y) {
+    return `${Math.round(x / LINK_EPSILON)},${Math.round(y / LINK_EPSILON)}`;
+}
+
+// Join segments end-to-start into closed loops.
+function linkSegments(segments) {
+    const starts = new Map();
+    segments.forEach((segment, index) => {
+        const k = key(segment.x1, segment.y1);
+        if (!starts.has(k)) starts.set(k, []);
+        starts.get(k).push(index);
+    });
+
+    const used = new Array(segments.length).fill(false);
+    const loops = [];
+
+    for (let start = 0; start < segments.length; start++) {
+        if (used[start]) continue;
+
+        const loop = [];
+        let index = start;
+
+        while (index !== undefined && !used[index]) {
+            used[index] = true;
+            const segment = segments[index];
+            loop.push({ x: segment.x1, y: segment.y1 });
+
+            const candidates = starts.get(key(segment.x2, segment.y2)) || [];
+            index = candidates.find((candidate) => !used[candidate]);
+        }
+
+        if (loop.length >= 3) loops.push(loop);
+    }
+
+    return loops;
+}
+
+function traceContours(grid, threshold) {
+    return linkSegments(marchingSquares(grid, threshold));
+}
+
+// Grid index 1 sits at canvas 0, so subtract the margin cell before scaling.
+function gridLoopsToCanvas(loops, cell) {
+    return loops.map((loop) => loop.map(({ x, y }) => ({ x: (x - 1) * cell, y: (y - 1) * cell })));
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { marchingSquares };
+    module.exports = { marchingSquares, linkSegments, traceContours, gridLoopsToCanvas };
 }
