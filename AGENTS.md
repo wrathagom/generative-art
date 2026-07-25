@@ -30,6 +30,31 @@ generative-art/
 
 URLs follow the directory layout: `/generators/<generator-id>/`.
 
+### Tests
+
+Run `npm install` then `npm test` (Vitest). Tests live in `tests/<generator-id>/`,
+one directory per generator that has them.
+
+Only dependency-free pure logic is unit tested this way - functions that take
+plain values in and return plain values out, with no DOM, canvas, or `utils.js`
+dependency. Rendering, canvas output, and UI wiring are still verified by hand
+in a browser per the checklist below.
+
+To keep a tested module working unmodified in the browser, generator files that
+have tests end with an export guard:
+
+```javascript
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { /* ... */ };
+}
+```
+
+In a browser, `module` is undefined, so the guard is skipped and the functions
+stay global, exactly as every other generator file expects. In Node under
+Vitest, `module.exports` populates and the test file can `require()` it. This
+is what lets a module be unit tested without introducing a bundler or a
+build step - the no-build-step and `file://` guarantees are unaffected.
+
 ### Why it is shaped this way
 
 The gallery loads each card's `preview.js` and `preview.css` only when that card
@@ -324,6 +349,11 @@ For animated generators:
   generator should touch
 - **ASCII only**: Use ASCII in edits unless Unicode is required
 - **SVG export**: Should match the canvas output exactly
+- **Testable geometry**: Pure functions take an `rng` argument rather than calling
+  the global `random()`, so they can be tested without `utils.js`
+- **Mutation-check new tests**: Before trusting a test, confirm it fails when the
+  behaviour it claims to check is broken. Several tests written for this repo
+  looked correct but could not fail
 
 ## Testing
 

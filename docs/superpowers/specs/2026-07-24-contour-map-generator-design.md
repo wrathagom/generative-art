@@ -265,8 +265,10 @@ PNG, SVG, GIF, and WebM, all through the existing `utils.js` helpers
 
 `preview.js` registers a `preview(ctx, width, height)` that draws a small
 contour map directly - a handful of points, a coarse grid, a fixed level count.
-It reuses the same algorithm at reduced settings rather than faking the look,
-but must stay cheap because it runs for every visible card.
+`preview.js` is a compact standalone sketch. The gallery injects only
+`preview.js` and `preview.css` per card, so it cannot call into `field.js` or
+`contours.js` - every generator's preview is a simplified reimplementation and
+this one follows suit. It must stay cheap because it runs for every visible card.
 
 No `favicon` hook initially; the generator page still sets its own favicon from
 the canvas via `setFaviconFromCanvas`.

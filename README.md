@@ -16,6 +16,9 @@ live under `assets/`.
 the current list of generators, and the only shared file adding one has to
 touch. See `AGENTS.md` for the full layout and how to add a generator.
 
+Pure geometry modules have unit tests: `npm install && npm test`. The site itself
+still has no build step and ships as static files.
+
 ## Notes
 
 - SVG exports match the last generated canvas output.
