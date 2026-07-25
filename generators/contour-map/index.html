@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contour Map Generator</title>
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="generator-container">
+            <div class="page-actions">
+                <a href="../../" class="back-button">← Back to Gallery</a>
+                <button type="button" class="theme-toggle" data-theme-toggle>Theme: System</button>
+            </div>
+
+            <div class="generator-header">
+                <h1>Contour Map Generator</h1>
+                <p>Trace topographic contours across a landscape of drifting peaks</p>
+            </div>
+
+            <div class="controls-panel">
+                <details class="control-section">
+                    <summary>Basics</summary>
+                    <div class="control-section-content">
+                        <div class="grid-layout">
+                            <div class="control-group">
+                                <label for="displayWidth">Canvas Width (px)</label>
+                                <input type="number" id="displayWidth" value="1920" min="100" max="2000">
+                                <small>Width of the canvas in pixels</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="displayHeight">Canvas Height (px)</label>
+                                <input type="number" id="displayHeight" value="1080" min="100" max="2000">
+                                <small>Height of the canvas in pixels</small>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section" open>
+                    <summary>Terrain</summary>
+                    <div class="control-section-content">
+                        <div class="grid-layout">
+                            <div class="control-group">
+                                <label for="minPoints">Min Peaks</label>
+                                <input type="number" id="minPoints" value="6" min="1" max="100">
+                                <small>Fewest peaks to scatter</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="maxPoints">Max Peaks</label>
+                                <input type="number" id="maxPoints" value="14" min="1" max="100">
+                                <small>Most peaks to scatter</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="minHeight">Min Height</label>
+                                <input type="number" id="minHeight" value="40" min="1" max="1000">
+                                <small>Shortest peak</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="maxHeight">Max Height</label>
+                                <input type="number" id="maxHeight" value="100" min="1" max="1000">
+                                <small>Tallest peak</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="minRadius">Min Radius (px)</label>
+                                <input type="number" id="minRadius" value="200" min="1" max="5000">
+                                <small>Smallest area a peak influences, in px</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="maxRadius">Max Radius (px)</label>
+                                <input type="number" id="maxRadius" value="600" min="1" max="5000">
+                                <small>Largest area a peak influences, in px</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="falloff">Falloff</label>
+                                <select id="falloff">
+                                    <option value="smooth" selected>Smooth</option>
+                                    <option value="linear">Linear</option>
+                                    <option value="sharp">Sharp</option>
+                                </select>
+                                <small>How peaks slope away from their centre</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="maxSlope">Max Slope</label>
+                                <input type="number" id="maxSlope" value="0.5" min="0" max="10" step="0.1">
+                                <small>Caps terrain steepness</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="polarity">Polarity</label>
+                                <select id="polarity">
+                                    <option value="peaks" selected>Peaks Only</option>
+                                    <option value="both">Peaks and Basins</option>
+                                </select>
+                                <small>Whether to include basins as well as peaks</small>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section" open>
+                    <summary>Contours</summary>
+                    <div class="control-section-content">
+                        <div class="grid-layout">
+                            <div class="control-group">
+                                <label for="levelCount">Level Count</label>
+                                <input type="number" id="levelCount" value="14" min="1" max="200">
+                                <small>How many contour bands</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="lineWeight">Line Weight (px)</label>
+                                <input type="number" id="lineWeight" value="2" min="1" max="20">
+                                <small>Contour line thickness in px</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="lineColorMode">Line Color Mode</label>
+                                <select id="lineColorMode">
+                                    <option value="none">None</option>
+                                    <option value="single" selected>Single</option>
+                                    <option value="palette">Palette</option>
+                                </select>
+                                <small>How contour lines take colour</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="bandFillMode">Band Fill Mode</label>
+                                <select id="bandFillMode">
+                                    <option value="none">None</option>
+                                    <option value="solid" selected>Solid</option>
+                                    <option value="gradient">Gradient</option>
+                                    <option value="random">Random</option>
+                                </select>
+                                <small>How the space between lines is filled</small>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section">
+                    <summary>Animation</summary>
+                    <div class="control-section-content">
+                        <div class="grid-layout">
+                            <div class="control-group">
+                                <label for="animationMode">Animation Mode</label>
+                                <select id="animationMode">
+                                    <option value="none" selected>None</option>
+                                    <option value="breathe">Breathe</option>
+                                </select>
+                                <small>Whether peaks rise and fall</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="animationAmplitude">Animation Amplitude</label>
+                                <input type="number" id="animationAmplitude" value="0.5" min="0" max="5" step="0.1">
+                                <small>How far heights swing, as a fraction</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="loopSeconds">Loop Duration (s)</label>
+                                <input type="number" id="loopSeconds" value="6" min="1" max="120">
+                                <small>Seconds per animation loop</small>
+                            </div>
+
+                            <div class="control-group">
+                                <label for="exportDuration">Export Duration (s)</label>
+                                <input type="number" id="exportDuration" value="6" min="1" max="60">
+                                <small>Length of exported GIF/WebM</small>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section">
+                    <summary>Quality</summary>
+                    <div class="control-section-content">
+                        <div class="grid-layout">
+                            <div class="control-group">
+                                <label for="fieldResolution">Field Resolution (px/sample)</label>
+                                <input type="number" id="fieldResolution" value="4" min="1" max="50">
+                                <small>Px per sample; lower is finer and slower</small>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section">
+                    <summary>Colors</summary>
+                    <div class="control-section-content">
+                        <div class="control-group">
+                            <label>Palette</label>
+                            <div id="colorInputs" class="color-inputs">
+                                <div class="color-input-group">
+                                    <input type="color" value="#EF476F">
+                                    <button type="button" class="remove-color">Remove</button>
+                                </div>
+                                <div class="color-input-group">
+                                    <input type="color" value="#FFD166">
+                                    <button type="button" class="remove-color">Remove</button>
+                                </div>
+                                <div class="color-input-group">
+                                    <input type="color" value="#06D6A0">
+                                    <button type="button" class="remove-color">Remove</button>
+                                </div>
+                                <div class="color-input-group">
+                                    <input type="color" value="#118AB2">
+                                    <button type="button" class="remove-color">Remove</button>
+                                </div>
+                                <div class="color-input-group">
+                                    <input type="color" value="#073B4C">
+                                    <button type="button" class="remove-color">Remove</button>
+                                </div>
+                            </div>
+                            <div class="color-action-buttons" style="margin-top: 0.5rem;">
+                                <button type="button" class="add-color" id="addColorButton">Add Color</button>
+                                <button type="button" class="secondary" id="importColorsButton">Import from Coolors</button>
+                            </div>
+                            <small>Colors used for the contour lines and/or bands</small>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="control-section">
+                    <summary>Text Overlays</summary>
+                    <div class="control-section-content">
+                        <div class="control-group">
+                            <div id="textOverlayList" class="text-overlay-list"></div>
+                            <div class="text-overlay-actions">
+                                <button type="button" class="add-color" id="addTextOverlayButton">Add Text</button>
+                            </div>
+                            <small>Add text overlays with custom placement, size, font, and shadow styles</small>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="button-group">
+                    <button id="generateButton">Generate Art</button>
+                    <button id="toggleButton" style="display: none;">Pause</button>
+                    <button class="secondary" id="downloadPngButton">Download PNG</button>
+                    <button class="secondary" id="downloadSvgButton">Download SVG</button>
+                    <button class="secondary" id="downloadGifButton">Download GIF</button>
+                    <button class="secondary" id="recordWebmButton">Record WebM</button>
+                    <button class="secondary" id="shareButton">Share</button>
+                    <span id="shareFeedback" class="share-feedback"></span>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="canvas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="coolorsModal" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="coolorsModalTitle">
+            <div class="modal-header">
+                <h2 id="coolorsModalTitle">Import from Coolors</h2>
+                <button type="button" class="modal-close" id="coolorsModalClose">Close</button>
+            </div>
+            <div class="modal-body">
+                <label for="coolorsImportUrl">Coolors.co Palette URL</label>
+                <input type="text" id="coolorsImportUrl" placeholder="https://coolors.co/palette/ef476f-ffd166-06d6a0-118ab2-073b4c">
+                <small>Paste a Coolors.co URL to import its colors</small>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="secondary" id="importCancelButton">Cancel</button>
+                <button type="button" id="importAddButton">Add to Colors</button>
+                <button type="button" class="add-color" id="importOverwriteButton">Overwrite Colors</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/js/utils.js"></script>
+    <script src="field.js"></script>
+    <script src="contours.js"></script>
+    <script src="main.js"></script>
+    <script src="https://cdn.counter.dev/script.js" data-id="af667829-e0c0-4f79-a071-b16af6abfd49" data-utcoffset="-5"></script>
+</body>
+</html>
