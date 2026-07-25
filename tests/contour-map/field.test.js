@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { bumpWeight } from '../../generators/contour-map/field.js';
 import { clampHeight, createControlPoints } from '../../generators/contour-map/field.js';
 import {
-    heightAtTime, createFieldGrid, sampleField, fieldRange, applyMargin,
+    heightAtTime, createFieldGrid, sampleField, fieldRange, applyMargin, computeLevels,
 } from '../../generators/contour-map/field.js';
 
 // Deterministic stand-in for utils.js `random()`.
@@ -273,5 +273,51 @@ describe('applyMargin', () => {
         applyMargin(grid, -100);
         expect(grid.values[grid.cols + 1]).toBe(5);
         expect(grid.values[2 * grid.cols + 2]).toBe(5);
+    });
+});
+
+describe('computeLevels', () => {
+    it('returns one fewer threshold than bands', () => {
+        expect(computeLevels(0, 100, 4)).toHaveLength(3);
+    });
+
+    it('spaces thresholds evenly across the range', () => {
+        expect(computeLevels(0, 100, 4)).toEqual([25, 50, 75]);
+    });
+
+    // Asymmetric on purpose: a midpoint-only bug passes a symmetric range.
+    it('handles a range spanning negative to positive', () => {
+        expect(computeLevels(-100, 300, 4)).toEqual([0, 100, 200]);
+    });
+
+    it('returns thresholds in ascending order', () => {
+        const levels = computeLevels(-40, 60, 8);
+        expect(levels).toEqual([...levels].sort((a, b) => a - b));
+    });
+
+    // Thresholds equal to min or max would produce degenerate contours.
+    it('keeps every threshold strictly inside the range', () => {
+        const levels = computeLevels(-40, 60, 8);
+        expect(levels).toHaveLength(7);
+        for (const level of levels) {
+            expect(level).toBeGreaterThan(-40);
+            expect(level).toBeLessThan(60);
+        }
+    });
+
+    it('returns no thresholds for a single band', () => {
+        expect(computeLevels(0, 100, 1)).toEqual([]);
+    });
+
+    it('returns no thresholds for a flat field', () => {
+        expect(computeLevels(5, 5, 4)).toEqual([]);
+    });
+
+    it('returns no thresholds for an inverted range', () => {
+        expect(computeLevels(100, 0, 4)).toEqual([]);
+    });
+
+    it('returns no thresholds for a non-positive band count', () => {
+        expect(computeLevels(0, 100, 0)).toEqual([]);
     });
 });

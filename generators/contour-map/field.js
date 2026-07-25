@@ -136,9 +136,20 @@ function applyMargin(grid, marginValue) {
     }
 }
 
+// levelCount bands need levelCount-1 interior thresholds. A flat field has no
+// contours at all, so return none rather than a stack of coincident lines.
+function computeLevels(min, max, levelCount) {
+    if (!(max > min) || levelCount < 2) return [];
+    const levels = [];
+    for (let k = 1; k < levelCount; k++) {
+        levels.push(min + ((max - min) * k) / levelCount);
+    }
+    return levels;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
         bumpWeight, clampHeight, createControlPoints, heightAtTime,
-        createFieldGrid, sampleField, fieldRange, applyMargin,
+        createFieldGrid, sampleField, fieldRange, applyMargin, computeLevels,
     };
 }
