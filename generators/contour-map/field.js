@@ -16,6 +16,47 @@ function bumpWeight(u, falloff) {
     return u * u * (3 - 2 * u); // smoothstep
 }
 
+// A bump's steepest gradient scales with |height| / radius. Cap the height so no
+// bump exceeds maxSlope, leaving position and radius untouched.
+function clampHeight(height, radius, maxSlope) {
+    const limit = maxSlope * radius;
+    const magnitude = Math.min(Math.abs(height), limit);
+    return height < 0 ? -magnitude : magnitude;
+}
+
+function lerp(min, max, u) {
+    return min + (max - min) * u;
+}
+
+function createControlPoints(config, rng) {
+    const {
+        width, height, minPoints, maxPoints,
+        minHeight, maxHeight, minRadius, maxRadius,
+        maxSlope, polarity,
+    } = config;
+
+    const span = Math.max(0, maxPoints - minPoints);
+    const count = minPoints + Math.floor(rng() * (span + 1));
+    const points = [];
+
+    for (let i = 0; i < count; i++) {
+        const radius = lerp(minRadius, maxRadius, rng());
+        let baseHeight = lerp(minHeight, maxHeight, rng());
+        if (polarity === 'both' && rng() < 0.5) baseHeight = -baseHeight;
+
+        points.push({
+            x: rng() * width,
+            y: rng() * height,
+            radius,
+            baseHeight: clampHeight(baseHeight, radius, maxSlope),
+            phase: rng() * Math.PI * 2,
+            harmonic: 1 + Math.floor(rng() * 3), // integer => shared period => seamless loop
+        });
+    }
+
+    return points;
+}
+
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { bumpWeight };
+    module.exports = { bumpWeight, clampHeight, createControlPoints };
 }
