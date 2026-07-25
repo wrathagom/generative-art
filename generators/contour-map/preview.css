@@ -1,0 +1,4 @@
+/* Placeholder styling shown behind the preview canvas while it paints. */
+[data-preview="contour-map"] {
+    background: linear-gradient(160deg, #0b1020 0%, #12233b 60%, #1e3a5f 100%);
+}

@@ -71,4 +71,9 @@ const GENERATORS = [
         title: 'Kaleidoscope',
         description: 'Mirror radial strokes across wedges for kaleidoscopic bursts',
     },
+    {
+        id: 'contour-map',
+        title: 'Contour Map',
+        description: 'Trace topographic contours across a landscape of drifting peaks',
+    },
 ];
