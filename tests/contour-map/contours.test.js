@@ -168,7 +168,11 @@ describe('linkSegments', () => {
     it('tolerates tiny floating point drift between endpoints', () => {
         const segments = SQUARE();
         segments[1].x1 += 1e-12;
-        expect(linkSegments(segments)).toHaveLength(1);
+        const loops = linkSegments(segments);
+        expect(loops).toHaveLength(1);
+        // All four segments must be consumed - a mis-tuned epsilon drops one and
+        // silently emits a 3-point open chain instead.
+        expect(loops[0]).toHaveLength(4);
     });
 
     it('discards a single segment as degenerate', () => {
