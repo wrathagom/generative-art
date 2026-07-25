@@ -83,6 +83,13 @@ describe('createControlPoints', () => {
         }
     });
 
+    it('scales point coordinates to the canvas dimensions', () => {
+        const single = { ...config, minPoints: 1, maxPoints: 1 };
+        const [point] = createControlPoints(single, makeRng([0.5]));
+        expect(point.x).toBeCloseTo(config.width * 0.5);
+        expect(point.y).toBeCloseTo(config.height * 0.5);
+    });
+
     it('gives every point a positive height when polarity is peaks', () => {
         const points = createControlPoints(config, makeRng([0.2, 0.4, 0.6, 0.8]));
         for (const p of points) expect(p.baseHeight).toBeGreaterThan(0);
@@ -104,6 +111,12 @@ describe('createControlPoints', () => {
             expect(p.phase).toBeGreaterThanOrEqual(0);
             expect(p.phase).toBeLessThan(Math.PI * 2);
         }
+    });
+
+    it('spans harmonics 1 to 3', () => {
+        const single = { ...config, minPoints: 1, maxPoints: 1 };
+        expect(createControlPoints(single, makeRng([0]))[0].harmonic).toBe(1);
+        expect(createControlPoints(single, makeRng([0.99]))[0].harmonic).toBe(3);
     });
 
     it('is deterministic for the same rng sequence', () => {

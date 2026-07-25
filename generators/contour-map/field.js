@@ -16,8 +16,10 @@ function bumpWeight(u, falloff) {
     return u * u * (3 - 2 * u); // smoothstep
 }
 
-// A bump's steepest gradient scales with |height| / radius. Cap the height so no
-// bump exceeds maxSlope, leaving position and radius untouched.
+// A bump's steepest gradient scales with |height| / radius. Cap the height to keep
+// terrain roughly within maxSlope, leaving position and radius untouched. This is a
+// tuning control, not an exact bound: the falloff curve scales the true peak gradient
+// (smoothstep by 1.5x, sharp by 2x).
 function clampHeight(height, radius, maxSlope) {
     const limit = maxSlope * radius;
     const magnitude = Math.min(Math.abs(height), limit);
