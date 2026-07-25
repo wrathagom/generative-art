@@ -61,9 +61,16 @@ describe('createControlPoints', () => {
         maxSlope: 10, polarity: 'peaks',
     };
 
-    it('produces a count within the configured range', () => {
+    it('produces exactly minPoints when the range is fixed', () => {
         const points = createControlPoints(config, makeRng([0.5]));
         expect(points).toHaveLength(4);
+    });
+
+    it('spans the full count range as rng varies', () => {
+        const range = { ...config, minPoints: 2, maxPoints: 6 };
+        expect(createControlPoints(range, makeRng([0]))).toHaveLength(2);
+        expect(createControlPoints(range, makeRng([0.5]))).toHaveLength(4);
+        expect(createControlPoints(range, makeRng([0.99]))).toHaveLength(6);
     });
 
     it('keeps every point inside the canvas', () => {
