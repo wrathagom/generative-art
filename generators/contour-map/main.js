@@ -219,14 +219,79 @@ function generateArt(seed = null) {
     if (settings.animationMode !== 'none') startAnimation();
 }
 
-// Replaced with the real animation loop in Task 10.
-function startAnimation() {}
-function stopAnimation() {}
+function drawFrame(t) {
+    const settings = readSettings();
+    const palette = getColorScheme();
+    const canvas = document.getElementById('canvas');
+    renderCanvas(canvas.getContext('2d'), settings, palette, buildContours(settings, t));
+}
 
-// Task 10 replaces this with initGenerator() and the full control bindings.
+function startAnimation() {
+    if (animating) return;
+    animating = true;
+    animationStart = performance.now();
+
+    const step = (now) => {
+        if (!animating) return;
+        drawFrame((now - animationStart) / 1000);
+        animationHandle = requestAnimationFrame(step);
+    };
+
+    animationHandle = requestAnimationFrame(step);
+    const button = document.getElementById('toggleButton');
+    if (button) button.textContent = 'Pause';
+}
+
+function stopAnimation() {
+    animating = false;
+    if (animationHandle) cancelAnimationFrame(animationHandle);
+    animationHandle = null;
+    const button = document.getElementById('toggleButton');
+    if (button) button.textContent = 'Play';
+}
+
+function toggleAnimation() {
+    if (animating) stopAnimation();
+    else startAnimation();
+}
+
+function downloadGif() {
+    const settings = readSettings();
+    exportGif({
+        canvas: document.getElementById('canvas'),
+        filename: 'contour-map-art.gif',
+        fps: 20,
+        buttonId: 'downloadGifButton',
+        durationMs: getExportDurationMs(settings.loopSeconds * 1000, 15000),
+    });
+}
+
+function downloadWebm() {
+    const settings = readSettings();
+    recordWebm({
+        canvas: document.getElementById('canvas'),
+        filename: 'contour-map-art.webm',
+        fps: 30,
+        durationMs: getExportDurationMs(settings.loopSeconds * 1000, 15000),
+        buttonId: 'recordWebmButton',
+    });
+}
+
+function bindControls() {
+    document.getElementById('generateButton').addEventListener('click', () => generateArt());
+    document.getElementById('downloadPngButton').addEventListener('click', downloadArt);
+    document.getElementById('downloadSvgButton').addEventListener('click', downloadSVG);
+    document.getElementById('downloadGifButton').addEventListener('click', downloadGif);
+    document.getElementById('recordWebmButton').addEventListener('click', downloadWebm);
+    document.getElementById('toggleButton').addEventListener('click', toggleAnimation);
+    document.getElementById('shareButton').addEventListener('click', handleShare);
+}
+
 window.addEventListener('load', () => {
-    deserializeParamsToForm(FORM_INPUT_IDS);
-    generateArt();
-    const button = document.getElementById('generateButton');
-    if (button) button.addEventListener('click', () => generateArt());
+    initGenerator({
+        formInputIds: FORM_INPUT_IDS,
+        generateFn: generateArt,
+        downloadFns: { png: downloadArt, svg: downloadSVG, gif: downloadGif, webm: downloadWebm },
+        extraBindings: bindControls,
+    });
 });
