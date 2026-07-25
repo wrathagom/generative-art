@@ -80,14 +80,46 @@ describe('marchingSquares', () => {
         expect(fromTop.x2).toBeCloseTo(1);
     });
 
-    it('keeps every endpoint on a cell edge', () => {
-        const segments = marchingSquares(oneCell(0.9, 0.2, 0.3, 0.8), 0.5);
+    it('places every endpoint exactly on the threshold isoline', () => {
+        const bilinear = (tl, tr, bl, br, u, v) =>
+            tl * (1 - u) * (1 - v) + tr * u * (1 - v) + bl * (1 - u) * v + br * u * v;
+
+        const [tl, tr, bl, br] = [0.9, 0.2, 0.3, 0.8];
+        const segments = marchingSquares(oneCell(tl, tr, bl, br), 0.5);
         expect(segments.length).toBeGreaterThan(0);
+
         for (const s of segments) {
             for (const [x, y] of [[s.x1, s.y1], [s.x2, s.y2]]) {
-                const onVertical = x === 0 || x === 1;
-                const onHorizontal = y === 0 || y === 1;
-                expect(onVertical || onHorizontal).toBe(true);
+                expect(bilinear(tl, tr, bl, br, x, y)).toBeCloseTo(0.5);
+            }
+        }
+    });
+
+    // Task 6 links segments end-to-start, so every case must orient consistently:
+    // the above-threshold side sits on the left of travel.
+    it('orients every unambiguous mask with the high side on the left', () => {
+        const CORNERS = { tl: [0, 0], tr: [1, 0], bl: [0, 1], br: [1, 1] };
+
+        for (let mask = 1; mask < 15; mask++) {
+            if (mask === 5 || mask === 10) continue; // saddles: covered by the topology tests
+            const values = {
+                tl: mask & 8 ? 1 : 0,
+                tr: mask & 4 ? 1 : 0,
+                br: mask & 2 ? 1 : 0,
+                bl: mask & 1 ? 1 : 0,
+            };
+            const [segment] = marchingSquares(
+                oneCell(values.tl, values.tr, values.bl, values.br), 0.5
+            );
+            const dx = segment.x2 - segment.x1;
+            const dy = segment.y2 - segment.y1;
+            const mx = (segment.x1 + segment.x2) / 2;
+            const my = (segment.y1 + segment.y2) / 2;
+
+            for (const [name, [cx, cy]] of Object.entries(CORNERS)) {
+                const cross = dx * (cy - my) - dy * (cx - mx);
+                if (values[name] >= 0.5) expect(cross).toBeLessThan(0);
+                else expect(cross).toBeGreaterThan(0);
             }
         }
     });
