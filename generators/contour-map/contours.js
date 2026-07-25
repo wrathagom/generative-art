@@ -96,6 +96,19 @@ function key(x, y) {
 }
 
 // Join segments end-to-start into closed loops.
+//
+// INVARIANT: each point must be the start of at most one segment. Marching
+// squares satisfies this for any threshold that no large contiguous run of
+// cells sits exactly on, and computeLevels() never emits the field's min or
+// max, so it holds for every threshold this generator produces today.
+//
+// If that ever breaks, the candidate pick below becomes arbitrary and chains
+// mis-pair: measured on a forced collision, 13 of 19 chains fell below the
+// three-point floor and 16 of 40 segments were silently dropped - geometry
+// disappears rather than merely reordering. The realistic way to trip it is an
+// explicit contour at exactly 0, since untouched field cells are exactly 0.
+// Adding such a level means teaching this function to disambiguate (pick the
+// candidate that best continues the chain) rather than taking the first.
 function linkSegments(segments) {
     const starts = new Map();
     segments.forEach((segment, index) => {
