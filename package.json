@@ -1,0 +1,12 @@
+{
+  "name": "generative-art",
+  "private": true,
+  "description": "Dev-only tooling. The site itself has no build step and ships as static files.",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.6"
+  }
+}
